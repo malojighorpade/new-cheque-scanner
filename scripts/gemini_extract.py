@@ -69,9 +69,14 @@ def extract_cheque_data(original_image_path, crop_image_path=None):
         prompt = """
 Extract cheque data from the image(s).
 
-Return fields exactly as defined in the schema.
-If a field is missing, return null.
-Do not add extra fields.
+Return exactly these fields:
+bank_name, date, payee_name, amount_numeric, amount_words,
+cheque_number, account_number, ifsc_code, micr_code, signature_present
+
+Rules:
+- Return only structured data
+- If a field is not visible, return null
+- Do not add extra fields
 """
 
         contents = [prompt, original_img]
@@ -89,9 +94,38 @@ Do not add extra fields.
             },
         )
 
-        return json.loads(response.text)
+        text_output = None
+
+        if hasattr(response, "text") and response.text:
+            text_output = response.text
+        else:
+            try:
+                text_output = response.candidates[0].content.parts[0].text
+            except Exception:
+                text_output = None
+
+        if not text_output:
+            return {
+                "error": "Empty response from Gemini"
+            }
+
+        try:
+            return json.loads(text_output)
+        except Exception:
+            return {
+                "error": "Invalid JSON returned by Gemini",
+                "raw_output": text_output
+            }
 
     except Exception as e:
         return {
             "error": f"Gemini API call failed: {type(e).__name__}: {str(e)}"
         }
+
+
+if __name__ == "__main__":
+    original_path = r"C:\Users\Saurabh\Desktop\cheque_scanner_project\processed_images\page_1.png"
+    crop_path = None
+
+    result = extract_cheque_data(original_path, crop_path)
+    print(json.dumps(result, indent=4))
