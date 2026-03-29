@@ -30,6 +30,35 @@ def get_api_key():
     return api_key
 
 
+CHEQUE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "bank_name": {"type": ["string", "null"]},
+        "date": {"type": ["string", "null"]},
+        "payee_name": {"type": ["string", "null"]},
+        "amount_numeric": {"type": ["string", "number", "integer", "null"]},
+        "amount_words": {"type": ["string", "null"]},
+        "cheque_number": {"type": ["string", "null"]},
+        "account_number": {"type": ["string", "null"]},
+        "ifsc_code": {"type": ["string", "null"]},
+        "micr_code": {"type": ["string", "null"]},
+        "signature_present": {"type": ["boolean", "null"]}
+    },
+    "required": [
+        "bank_name",
+        "date",
+        "payee_name",
+        "amount_numeric",
+        "amount_words",
+        "cheque_number",
+        "account_number",
+        "ifsc_code",
+        "micr_code",
+        "signature_present"
+    ]
+}
+
+
 def extract_cheque_data(original_image_path, crop_image_path=None):
     try:
         api_key = get_api_key()
@@ -38,30 +67,11 @@ def extract_cheque_data(original_image_path, crop_image_path=None):
         original_img = Image.open(original_image_path)
 
         prompt = """
-You are a cheque data extraction system.
+Extract cheque data from the image(s).
 
-Extract cheque information from the provided image(s) and return ONLY valid JSON.
-
-Rules:
-- Return JSON only
-- No explanation
-- No markdown
-- If a field is missing, use null
-- Keep field names exactly as given below
-
-Required JSON format:
-{
-  "bank_name": null,
-  "date": null,
-  "payee_name": null,
-  "amount_numeric": null,
-  "amount_words": null,
-  "cheque_number": null,
-  "account_number": null,
-  "ifsc_code": null,
-  "micr_code": null,
-  "signature_present": null
-}
+Return fields exactly as defined in the schema.
+If a field is missing, return null.
+Do not add extra fields.
 """
 
         contents = [prompt, original_img]
@@ -72,18 +82,14 @@ Required JSON format:
 
         response = client.models.generate_content(
             model="gemini-2.5-flash-lite",
-            contents=contents
+            contents=contents,
+            config={
+                "response_mime_type": "application/json",
+                "response_json_schema": CHEQUE_SCHEMA,
+            },
         )
 
-        raw_text = response.text.strip()
-
-        try:
-            return json.loads(raw_text)
-        except json.JSONDecodeError:
-            return {
-                "error": "Invalid JSON returned by Gemini",
-                "raw_output": raw_text
-            }
+        return json.loads(response.text)
 
     except Exception as e:
         return {
