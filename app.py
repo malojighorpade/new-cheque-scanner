@@ -45,6 +45,7 @@ if uploaded_file is not None:
                     if f.lower().endswith(".png")
                 ]
             )
+            image_files = image_files[:1]
 
             status.text("Step 2/3: Extracting and validating cheque data...")
             all_rows = []

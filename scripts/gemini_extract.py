@@ -66,18 +66,10 @@ def extract_cheque_data(original_image_path, crop_image_path=None):
 
         original_img = Image.open(original_image_path)
 
-        prompt = """
-Extract cheque data from the image(s).
-
-Return exactly these fields:
-bank_name, date, payee_name, amount_numeric, amount_words,
-cheque_number, account_number, ifsc_code, micr_code, signature_present
-
-Rules:
-- Return only structured data
-- If a field is not visible, return null
-- Do not add extra fields
-"""
+        prompt = (
+            "Extract cheque data from the image. "
+            "If a field is not visible, return null."
+        )
 
         contents = [prompt, original_img]
 
@@ -111,11 +103,12 @@ Rules:
         except Exception:
             start = text_output.find("{")
             end = text_output.rfind("}") + 1
-            if start != -1 and end != 0:
+            if start != -1 and end > 0:
                 try:
                     return json.loads(text_output[start:end])
                 except Exception:
                     pass
+
             return {
                 "error": "Invalid JSON returned by Gemini",
                 "raw_output": text_output
