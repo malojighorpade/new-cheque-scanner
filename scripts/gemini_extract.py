@@ -95,7 +95,6 @@ Rules:
         )
 
         text_output = None
-
         if hasattr(response, "text") and response.text:
             text_output = response.text
         else:
@@ -105,13 +104,18 @@ Rules:
                 text_output = None
 
         if not text_output:
-            return {
-                "error": "Empty response from Gemini"
-            }
+            return {"error": "Empty response from Gemini"}
 
         try:
             return json.loads(text_output)
         except Exception:
+            start = text_output.find("{")
+            end = text_output.rfind("}") + 1
+            if start != -1 and end != 0:
+                try:
+                    return json.loads(text_output[start:end])
+                except Exception:
+                    pass
             return {
                 "error": "Invalid JSON returned by Gemini",
                 "raw_output": text_output
@@ -121,11 +125,3 @@ Rules:
         return {
             "error": f"Gemini API call failed: {type(e).__name__}: {str(e)}"
         }
-
-
-if __name__ == "__main__":
-    original_path = r"C:\Users\Saurabh\Desktop\cheque_scanner_project\processed_images\page_1.png"
-    crop_path = None
-
-    result = extract_cheque_data(original_path, crop_path)
-    print(json.dumps(result, indent=4))
