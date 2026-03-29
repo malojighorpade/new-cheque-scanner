@@ -35,16 +35,10 @@ if uploaded_file is not None:
             os.makedirs(raw_output_folder, exist_ok=True)
 
             status.text("Step 1/3: Converting PDF to images...")
-            convert_pdf_to_images(pdf_path, raw_output_folder)
+            image_files = convert_pdf_to_images(pdf_path, raw_output_folder)
             progress.progress(33)
 
-            image_files = sorted(
-                [
-                    os.path.join(raw_output_folder, f)
-                    for f in os.listdir(raw_output_folder)
-                    if f.lower().endswith(".png")
-                ]
-            )
+            image_files = sorted(image_files)
             image_files = image_files[:1]
 
             status.text("Step 2/3: Extracting and validating cheque data...")

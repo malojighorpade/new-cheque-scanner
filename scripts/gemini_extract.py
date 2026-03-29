@@ -1,6 +1,4 @@
 import os
-import json
-from PIL import Image
 from dotenv import load_dotenv
 from google import genai
 
@@ -64,18 +62,23 @@ def extract_cheque_data(original_image_path, crop_image_path=None):
         api_key = get_api_key()
         client = genai.Client(api_key=api_key)
 
-        original_img = Image.open(original_image_path)
-
         prompt = (
             "Extract cheque data from the image. "
-            "If a field is not visible, return null."
+            "If any field is not visible, return null."
         )
 
-        contents = [prompt, original_img]
+        contents = [prompt, genai.types.Part.from_bytes(
+            data=open(original_image_path, "rb").read(),
+            mime_type="image/png"
+        )]
 
         if crop_image_path and os.path.exists(crop_image_path):
-            crop_img = Image.open(crop_image_path)
-            contents.append(crop_img)
+            contents.append(
+                genai.types.Part.from_bytes(
+                    data=open(crop_image_path, "rb").read(),
+                    mime_type="image/png"
+                )
+            )
 
         response = client.models.generate_content(
             model="gemini-2.5-flash-lite",
@@ -86,33 +89,24 @@ def extract_cheque_data(original_image_path, crop_image_path=None):
             },
         )
 
-        text_output = None
+        # Best path: use parsed structured output if available
+        if hasattr(response, "parsed") and response.parsed:
+            return response.parsed
+
+        # Fallback: use text only if parsed is unavailable
         if hasattr(response, "text") and response.text:
-            text_output = response.text
-        else:
+            import json
             try:
-                text_output = response.candidates[0].content.parts[0].text
+                return json.loads(response.text)
             except Exception:
-                text_output = None
+                return {
+                    "error": "Invalid JSON returned by Gemini",
+                    "raw_output": response.text
+                }
 
-        if not text_output:
-            return {"error": "Empty response from Gemini"}
-
-        try:
-            return json.loads(text_output)
-        except Exception:
-            start = text_output.find("{")
-            end = text_output.rfind("}") + 1
-            if start != -1 and end > 0:
-                try:
-                    return json.loads(text_output[start:end])
-                except Exception:
-                    pass
-
-            return {
-                "error": "Invalid JSON returned by Gemini",
-                "raw_output": text_output
-            }
+        return {
+            "error": "Empty response from Gemini"
+        }
 
     except Exception as e:
         return {
