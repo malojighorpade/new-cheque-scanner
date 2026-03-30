@@ -1,27 +1,32 @@
-import fitz   # PyMuPDF
 import os
+import fitz  # PyMuPDF
 
-INPUT_FOLDER = "../input_pdfs"
-OUTPUT_FOLDER = "../output"
 
-os.makedirs(OUTPUT_FOLDER, exist_ok=True)
+def convert_pdf_to_images(pdf_path, output_folder, dpi=200):
+    """
+    Convert each page of a PDF into a PNG image.
+    Returns list of saved image paths.
+    """
+    os.makedirs(output_folder, exist_ok=True)
 
-for file in os.listdir(INPUT_FOLDER):
-    if file.endswith(".pdf"):
-        pdf_path = os.path.join(INPUT_FOLDER, file)
-        print("Processing:", pdf_path)
+    doc = fitz.open(pdf_path)
+    saved_paths = []
 
-        doc = fitz.open(pdf_path)
+    pdf_name = os.path.splitext(os.path.basename(pdf_path))[0]
 
-        for page_number in range(len(doc)):
-            page = doc.load_page(page_number)
+    zoom = dpi / 72
+    matrix = fitz.Matrix(zoom, zoom)
 
-            pix = page.get_pixmap(dpi=300)
+    for i, page in enumerate(doc, start=1):
+        pix = page.get_pixmap(matrix=matrix, alpha=False)
 
-            output_path = os.path.join(OUTPUT_FOLDER, f"page_{page_number+1}.png")
+        output_path = os.path.join(
+            output_folder,
+            f"{pdf_name}_page_{i}.png"
+        )
 
-            pix.save(output_path)
+        pix.save(output_path)
+        saved_paths.append(output_path)
 
-            print("Saved:", output_path)
-
-print("Done")
+    doc.close()
+    return saved_paths
