@@ -108,7 +108,7 @@ def validate_required_fields(data):
     required_fields = [
         "bank_name", "date", "payee_name", "amount_numeric",
         "amount_words", "cheque_number", "account_number",
-        "ifsc_code", "micr_code", "signature_present"
+        "ifsc_code", "signature_present"
     ]
 
     missing = []
@@ -134,8 +134,7 @@ def validate_cheque_data(data):
     if not validate_ifsc(data.get("ifsc_code")):
         errors.append("Invalid IFSC code")
 
-    if not validate_micr(data.get("micr_code")):
-        errors.append("Invalid MICR code")
+   
 
     if not validate_signature(data.get("signature_present")):
         errors.append("Invalid signature flag")
