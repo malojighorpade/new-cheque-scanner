@@ -60,6 +60,7 @@ Return ONLY a valid JSON object with exactly these keys (no explanation, no mark
   "cheque_number": "...",
   "account_number": "...",
   "ifsc_code": "...",
+  "signature_above_name": "...",  # Optional: Name above signature if present
   "signature_present": true or false
 }
 
@@ -104,6 +105,8 @@ EXTRACTION GUIDELINES:
    - Located at the bottom-right area.
    - If any handwritten signature is visible → true
    - Otherwise → false
+10 Name above signature id it present
+   -it may at bottom right corner above signature
 
 ------------------------
 IMPORTANT RULES:

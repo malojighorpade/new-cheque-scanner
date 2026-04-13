@@ -15,7 +15,7 @@ def build_final_row(extracted_data, validation_result, source_file):
         "cheque_number":     extracted_data.get("cheque_number"),
         "account_number":    extracted_data.get("account_number"),
         "ifsc_code":         extracted_data.get("ifsc_code"),
-        "micr_code":         extracted_data.get("micr_code"),
+        "signature_above_name": extracted_data.get("signature_above_name"),  # Optional
         "signature_present": extracted_data.get("signature_present"),
 
         # ── Validation results ──

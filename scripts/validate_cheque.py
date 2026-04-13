@@ -24,11 +24,7 @@ def validate_ifsc(ifsc_code):
     return bool(re.match(pattern, ifsc_code))
 
 
-def validate_micr(micr_code):
-    if not micr_code:
-        return False
-    micr_code = str(micr_code).strip()
-    return micr_code.isdigit() and len(micr_code) == 9
+
 
 
 def validate_signature(signature_present):
@@ -108,7 +104,7 @@ def validate_required_fields(data):
     required_fields = [
         "bank_name", "date", "payee_name", "amount_numeric",
         "amount_words", "cheque_number", "account_number",
-        "ifsc_code", "signature_present"
+        "ifsc_code", "signature_above_name", "signature_present"
     ]
 
     missing = []

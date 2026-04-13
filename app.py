@@ -112,6 +112,7 @@ if st.button("🚀 Process PDF"):
                     "source_file": base_name, "bank_name": None, "date": None,
                     "payee_name": None, "amount_numeric": None, "amount_words": None,
                     "cheque_number": None, "account_number": None, "ifsc_code": None,
+                    "signature_above_name": None,
                     "signature_present": None, "is_valid": False, "confidence_score": 0,
                     "confidence_level": "Low", "error_flags": extracted_data.get("error"),
                 }
@@ -129,7 +130,7 @@ if st.button("🚀 Process PDF"):
         col_order = [
             "source_file", "bank_name", "date", "payee_name",
             "amount_numeric", "amount_words", "cheque_number", "account_number",
-            "ifsc_code", "signature_present",
+            "ifsc_code", "signature_above_name", "signature_present",
             "is_valid", "confidence_score", "confidence_level", "error_flags",
         ]
         
